@@ -1,0 +1,36 @@
+# Starts MySQL, a local mail catcher and the app:  docker compose up --build
+# App: http://localhost:8080   Emails (password-reset OTPs): http://localhost:8025
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: smartcontactmanager
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
+  app:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/smartcontactmanager?useSSL=false&allowPublicKeyRetrieval=true
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql-data:
