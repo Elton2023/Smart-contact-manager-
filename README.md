@@ -1,5 +1,9 @@
 # Smart Contact Manager
 
+[![CI](https://github.com/Elton2023/Smart-contact-manager-/actions/workflows/ci.yml/badge.svg)](https://github.com/Elton2023/Smart-contact-manager-/actions/workflows/ci.yml)
+![Java](https://img.shields.io/badge/Java-17-blue)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.7-brightgreen)
+
 A full-stack Spring Boot web application for storing and managing personal contacts, with secure authentication, password recovery via email OTP, and contact search — built with server-side rendering using Thymeleaf.
 
 ## Features
@@ -13,41 +17,55 @@ A full-stack Spring Boot web application for storing and managing personal conta
 
 ## Tech Stack
 
-- **Language:** Java
-- **Framework:** Spring Boot (Spring Web, Spring Security, Spring Data JPA)
+- **Language:** Java 17
+- **Framework:** Spring Boot 2.7 (Spring Web, Spring Security, Spring Data JPA)
 - **Templating:** Thymeleaf (with Spring Security integration)
 - **Database:** MySQL
-- **Email:** JavaMail (for OTP delivery)
+- **Email:** Spring Mail (JavaMailSender) for OTP delivery
+- **Testing:** JUnit 5, MockMvc, Spring Security Test, H2
+- **DevOps:** Docker, Docker Compose, GitHub Actions
 - **Build Tool:** Maven
 
-## Getting Started
+## Run it
 
-### Prerequisites
+### With Docker (one command)
 
-- Java JDK
-- Maven
-- MySQL running locally or accessible remotely
-- A JavaMail-compatible email account (e.g. Gmail with an app password) for OTP emails
+```bash
+git clone https://github.com/Elton2023/Smart-contact-manager-.git
+cd Smart-contact-manager-
+docker compose up --build
+```
 
-### Setup
+- App: http://localhost:8080/home
+- Password-reset emails land in Mailpit, a local inbox: http://localhost:8025 (no real email account needed)
 
-1. **Clone the repo**
-   ```bash
-   git clone https://github.com/Elton2023/Smart-contact-manager-.git
-   cd Smart-contact-manager-/SmartContactManager
-   ```
+### Without Docker
 
-2. **Configure the database and mail credentials**
+Requires Java 17 and MySQL on `localhost:3306`.
 
-   Update `src/main/resources/application.properties` with your MySQL connection details and, in the mail service class (under `pkg.servic.services`), your JavaMail credentials.
+```bash
+./mvnw spring-boot:run
+```
 
-3. **Build and run**
-   ```bash
-   ./mvnw clean install
-   ./mvnw spring-boot:run
-   ```
+Settings come from environment variables, with local defaults:
 
-   The app will be available at `http://localhost:8080`.
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DB_URL` | `jdbc:mysql://localhost:3306/smartcontactmanager?createDatabaseIfNotExist=true` | JDBC URL |
+| `DB_USERNAME` / `DB_PASSWORD` | `root` / `root` | Database credentials |
+| `MAIL_HOST` / `MAIL_PORT` | `localhost` / `1025` | SMTP server (for Gmail: `smtp.gmail.com` / `587`) |
+| `MAIL_USERNAME` / `MAIL_PASSWORD` | empty | SMTP login (for Gmail, use an app password) |
+| `MAIL_SMTP_AUTH` / `MAIL_STARTTLS` | `false` | Set both to `true` for Gmail |
+| `MAIL_FROM` | `no-reply@smartcontactmanager.local` | Sender address |
+
+### Tests
+
+```bash
+./mvnw test
+```
+
+Integration tests run the app on an in-memory database and check public pages, access control,
+sign-up (with password hashing) and login.
 
 ## Key Pages / Routes
 
@@ -72,11 +90,6 @@ This project was built to practice full-stack Spring Boot development with serve
 
 ## Future Improvements
 
-- [ ] Move hardcoded mail credentials to environment variables / externalized config
-- [ ] Add unit and integration tests
 - [ ] Add contact photo upload
 - [ ] Deploy live with a demo account
 
-## License
-
-MIT (or update to whatever you prefer)
